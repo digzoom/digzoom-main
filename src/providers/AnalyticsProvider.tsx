@@ -1,5 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
+import posthog from 'posthog-js';
+import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 
 // Google Analytics 4
 const GA4_ID = import.meta.env.VITE_GA4_ID || 'G-6JBMFTYHJ9';
@@ -65,6 +67,22 @@ function trackPageView(path: string) {
 
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
+  const { user, loading } = useSupabaseAuth();
+  const identifiedUserId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (loading || !import.meta.env.VITE_POSTHOG_PROJECT_TOKEN || !import.meta.env.VITE_POSTHOG_HOST) return;
+
+    if (user) {
+      if (identifiedUserId.current !== user.id) {
+        posthog.identify(user.id);
+        identifiedUserId.current = user.id;
+      }
+    } else if (identifiedUserId.current) {
+      posthog.reset();
+      identifiedUserId.current = null;
+    }
+  }, [user, loading]);
 
   useEffect(() => {
     initGA4();
