@@ -378,3 +378,42 @@ describe("signed webhook with the real merchant hold helper", () => {
     expect(state.ledger.map(row => row.status)).toEqual(["ready", "ready"]); expect(state.writes).toEqual([]);
   });
 });
+
+describe("signed checkout expiry is bound to the current stored session", () => {
+  beforeEach(() => {
+    state.orders = [makeOrder({ status: "pending", payment_payload: { checkout_session_id: "cs_test_original" } })];
+  });
+  it("cancels the exact pending checkout once across repeated expiry events", async () => {
+    for (let n = 0; n < 2; n++) {
+      expect(await signedRequest(makeSession(), "checkout.session.expired")).toMatchObject({ statusCode: 200 });
+    }
+    expect(state.orders[0].status).toBe("cancelled");
+    expect(state.writes).toEqual([{ status: "cancelled" }]);
+  });
+  it("does not cancel a replacement checkout when an old event arrives", async () => {
+    state.orders[0].payment_payload.checkout_session_id = "cs_test_replacement";
+    expect(await signedRequest(makeSession(), "checkout.session.expired")).toMatchObject({ statusCode: 200 });
+    expect(state.orders[0].status).toBe("pending");
+    expect(state.writes).toEqual([]);
+  });
+  it("does not cancel a concurrently replaced checkout", async () => {
+    state.beforeWrite = () => { state.orders[0].payment_payload.checkout_session_id = "cs_test_replacement"; };
+    expect(await signedRequest(makeSession(), "checkout.session.expired")).toMatchObject({ statusCode: 200 });
+    expect(state.orders[0].status).toBe("pending");
+    expect(state.writes).toEqual([]);
+  });
+  it("does not cancel a paid order", async () => {
+    state.orders[0].status = "paid";
+    expect(await signedRequest(makeSession(), "checkout.session.expired")).toMatchObject({ statusCode: 200 });
+    expect(state.writes).toEqual([]);
+  });
+  it("returns a retryable response on database failure", async () => {
+    state.writeError = true;
+    expect(await signedRequest(makeSession(), "checkout.session.expired")).toMatchObject({ statusCode: 500, body: "Order expiry sync failed" });
+    expect(state.orders[0].status).toBe("pending");
+  });
+  it("ignores an event without a session id", async () => {
+    expect(await signedRequest(makeSession({ id: "" }), "checkout.session.expired")).toMatchObject({ statusCode: 200 });
+    expect(state.writes).toEqual([]);
+  });
+});
