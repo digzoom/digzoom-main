@@ -77,9 +77,18 @@ export const handler: Handler = async (event) => {
   if (stripeEvent.type === "checkout.session.expired") {
     const session = stripeEvent.data.object;
     const orderId = session.metadata?.order_id;
-    if (orderId) {
-      const db = getSupabaseAdmin() as SupabaseClient;
-      await db.from("orders").update({ status: "cancelled" }).eq("id", orderId).eq("status", "pending");
+    // An expired event must never cancel a replacement checkout session.
+    if (orderId && typeof session.id === "string" && session.id) {
+      try {
+        const db = getSupabaseAdmin() as SupabaseClient;
+        const { error } = await db.from("orders").update({ status: "cancelled" })
+          .eq("id", orderId).eq("status", "pending")
+          .contains("payment_payload", { checkout_session_id: session.id });
+        if (error) throw error;
+      } catch (error) {
+        console.error("[stripe-webhook] order expiry sync failed", orderId, error);
+        return { statusCode: 500, body: "Order expiry sync failed" };
+      }
     }
   }
 
