@@ -2,9 +2,12 @@ import type { Config } from "@netlify/functions";
 import { getSupabaseAdmin } from "../lib/supabase-admin";
 import { syncMerchantPayment } from "../lib/merchant-ledger";
 import { confirmPaidOrder } from "../lib/order-confirmation";
+import { dispatchPaidNotifications } from "../lib/paid-notification-dispatch";
 
 // A backup for missed Stripe webhooks. The signed webhook remains the primary path.
 export default async () => {
+  try { await dispatchPaidNotifications(); }
+  catch { console.error("[paid-notification] batch unavailable"); }
   const secretKey = process.env.STRIPE_SECRET_KEY;
   if (!secretKey) {
     console.error("[reconcile-stripe-orders] Stripe is not configured");

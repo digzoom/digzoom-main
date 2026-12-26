@@ -19,36 +19,39 @@ function html(value: unknown) {
   })[character] || character);
 }
 
-export async function sendOrderEmail(order: any, items: any[]) {
+export function buildOrderEmail(order: any, items: any[]) {
   const details = items.map((item) => `${item.product_title} × ${item.quantity}`).join("، ");
-  const emailKey = process.env.RESEND_API_KEY;
-  if (!emailKey) throw new Error("Email alerts are not configured");
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${emailKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `digzoom-paid-order-${order.id}`,
-      },
-      body: JSON.stringify({
+  return {
         from: process.env.ORDER_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL || "DigZoom <contact@digzoom.com>",
         to: [process.env.ORDER_TO_EMAIL || process.env.CONTACT_TO_EMAIL || "info@digzoom.com"],
         subject: `طلب مدفوع جديد ${order.id} — ${order.total_amount} ر.س`,
         html: `<h2>طلب مدفوع جديد</h2><p>رقم الطلب: ${html(order.id)}</p><p>العميل: ${html(order.customer_name)}</p><p>البريد: ${html(order.customer_email)}</p><p>الجوال: ${html(order.customer_phone)}</p><p>المنتجات: ${html(details)}</p><p>المبلغ: ${html(order.total_amount)} ر.س</p><p>افتح لوحة إدارة DigZoom لمتابعة الطلب.</p>`,
-      }),
-    });
-    if (!response.ok) throw new Error(`Email provider rejected the alert (${response.status})`);
+  };
+}
+export async function sendOrderEmail(order: any, items: any[]) {
+  const emailKey = process.env.RESEND_API_KEY;
+  if (!emailKey) throw new Error("Email alerts are not configured");
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${emailKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": `digzoom-paid-order-${order.id}`,
+    },
+    body: JSON.stringify(buildOrderEmail(order, items)),
+  });
+  if (!response.ok) throw new Error(`Email provider rejected the alert (${response.status})`);
 }
 
-async function notifyOwner(order: any, items: any[]) {
+async function notifyOwner(order: any, items: any[], queueEmail = false) {
   const details = items.map((item) => `${item.product_title} × ${item.quantity}`).join("، ");
-  try {
+  if (!queueEmail) try {
     await sendOrderEmail(order, items);
   } catch (error) {
     console.error("[order-notification] email failed", order.id, error);
   }
 
-  if (order.payment_payload?.share_payment === true && process.env.RESEND_API_KEY) {
+  if (!queueEmail && order.payment_payload?.share_payment === true && process.env.RESEND_API_KEY) {
     const siteUrl = (process.env.SITE_URL || process.env.URL || "https://digzoom.com").replace(/\/$/, "");
     const recipientUrl = `${siteUrl}/thank-you?order_id=${encodeURIComponent(order.id)}&access_token=${orderAccessToken(order.id)}`;
     try {
@@ -116,10 +119,18 @@ export async function confirmPaidOrder(session: StripeSession) {
       (noCostOrder && Number(order.total_amount) !== 0) ||
       order.payment_payload?.checkout_session_id !== session.id) throw new Error("Checkout session mismatch");
 
+  const queueEmail = process.env.DIGZOOM_ORDER_OUTBOX_ENABLED === "true";
+  // The migration trigger inserts both jobs in the same transaction as this state change.
+  // Do not mark the order until the migration has been installed and verified.
+  if (queueEmail) {
+    const { error: outboxError } = await supabase.from("digzoom_paid_notification_outbox").select("order_id").limit(0);
+    if (outboxError) throw new Error("Notification outbox is not ready");
+  }
   const { data: paidOrders, error: updateError } = await supabase.from("orders").update({
     status: "paid", paid_at: new Date().toISOString(), payment_method: "stripe",
     payment_payload: { ...order.payment_payload, checkout_session_id: session.id, payment_intent_id: session.payment_intent,
-      amount_total: session.amount_total, currency: session.currency, payment_status: session.payment_status },
+      amount_total: session.amount_total, currency: session.currency, payment_status: session.payment_status,
+      ...(queueEmail ? { notification_outbox: "v1" } : {}) },
   }).eq("id", orderId).eq("status", "pending").select("id");
   if (updateError) throw new Error("Order payment update failed");
   if (!paidOrders?.length) {
@@ -141,7 +152,7 @@ export async function confirmPaidOrder(session: StripeSession) {
   try {
     const { data: items } = await supabase.from("order_items")
       .select("product_title,quantity").eq("order_id", orderId);
-    await notifyOwner(order, items || []);
+    await notifyOwner(order, items || [], queueEmail);
   } catch (notificationError) {
     // A notification outage must not undo a confirmed payment.
     console.error("[order-notification] delivery error", orderId, notificationError);

@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "./supabase-admin";
 import { confirmPaidOrder, sendOrderEmail } from "./order-confirmation";
 import { snapshotMerchantItems } from "./merchant-ledger";
 import { randomUUID } from "node:crypto";
-import { orderAccessToken, validOrderAccessToken } from "./shared-payment";
+import { orderAccessToken, validOrderAccessToken, canUseOrderEmailAccess } from "./shared-payment";
 import { canDeliverOrder, isRevokedOrder, productDownloadFilename } from "./order-delivery";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,7 +53,7 @@ async function retrieveStripeCheckout(sessionId: string) {
 async function readDeliveryOrder(orderId: string) {
   const { data: order, error } = await admin()
     .from("orders")
-    .select("id,user_id,status,paid_at,payment_payload")
+    .select("id,user_id,status,paid_at,payment_payload,customer_email")
     .eq("id", orderId)
     .maybeSingle();
 
@@ -65,6 +65,7 @@ async function readDeliveryOrder(orderId: string) {
 async function authorizeOrderAccess(orderId: string, userId?: string, sessionId?: string, accessToken?: string) {
   const order = await readDeliveryOrder(orderId);
   if (userId && order.user_id === userId && canDeliverOrder(order)) return order;
+  if (canUseOrderEmailAccess(order, orderId, accessToken)) return order;
   if (order.payment_payload?.share_payment === true && accessToken &&
       validOrderAccessToken(orderId, accessToken)) {
     if (canDeliverOrder(order)) return order;
@@ -102,7 +103,8 @@ async function assertCurrentDeliveryAccess(orderId: string, userId?: string, ses
   const sameOwner = Boolean(userId && order.user_id === userId);
   const sameSession = Boolean(sessionId && order.payment_payload?.share_payment !== true && order.payment_payload?.checkout_session_id === sessionId);
   const sameRecipient = Boolean(order.payment_payload?.share_payment === true && accessToken && validOrderAccessToken(orderId, accessToken));
-  if (!canDeliverOrder(order) || (!sameOwner && !sameSession && !sameRecipient)) {
+  const sameEmailRecipient = canUseOrderEmailAccess(order, orderId, accessToken);
+  if (!canDeliverOrder(order) || (!sameOwner && !sameSession && !sameRecipient && !sameEmailRecipient)) {
     throw new Error("Downloads are not available for this order");
   }
 }
@@ -866,12 +868,22 @@ export const adminRouter = createRouter({
       process.env.ORDER_WHATSAPP_TO && process.env.ORDER_WHATSAPP_TEMPLATE),
   })),
 
+  paidOrderNotificationStatus: adminQuery.input(z.object({ id: z.string().min(6) }))
+    .query(async ({ input }) => {
+      const { data, error } = await admin().from("digzoom_paid_notification_outbox")
+        .select("recipient_role,state,attempts,created_at,next_attempt_at,last_reason")
+        .eq("order_id", input.id);
+      if (error) throw new Error("Notification status is unavailable");
+      return data || [];
+    }),
+
   resendPaidOrderEmail: adminQuery.input(z.object({ id: z.string().min(6) }))
     .mutation(async ({ input }) => {
       const { data: order, error } = await admin().from("orders")
-        .select("id,total_amount,customer_name,customer_email,customer_phone,paid_at")
+        .select("id,total_amount,customer_name,customer_email,customer_phone,paid_at,payment_payload")
         .eq("id", input.id).single();
       if (error || !order?.paid_at) throw new Error("Order payment is not confirmed");
+      if (order.payment_payload?.notification_outbox === "v1") throw new Error("Order uses the controlled notification queue; review its status before any manual resend");
       const { data: items } = await admin().from("order_items")
         .select("product_title,quantity").eq("order_id", input.id);
       await sendOrderEmail(order, items || []);

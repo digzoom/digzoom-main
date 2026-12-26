@@ -23,6 +23,10 @@ export default function ThankYou() {
     return fromUrl || localStorage.getItem('lastCheckoutSessionId') || '';
   });
   const [accessToken] = useState(() => {
+    // New paid-email bearer is in the URL fragment, not the HTTP request.
+    // Keep it in memory: never persist it to browser storage.
+    const emailToken = new URLSearchParams(window.location.hash.slice(1)).get('delivery_token');
+    if (emailToken) return emailToken;
     const fromUrl = new URLSearchParams(window.location.search).get('access_token');
     if (fromUrl && orderId) {
       localStorage.setItem('lastOrderAccessOrderId', orderId);
@@ -31,6 +35,11 @@ export default function ThankYou() {
     return fromUrl || (localStorage.getItem('lastOrderAccessOrderId') === orderId
       ? localStorage.getItem('lastOrderAccessToken') : '') || '';
   });
+  useEffect(() => {
+    if (new URLSearchParams(window.location.hash.slice(1)).has('delivery_token')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+  }, []);
   const downloads = trpc.listOrderDownloads.useQuery(
     { order_id: orderId, session_id: sessionId || undefined, access_token: accessToken || undefined },
     { enabled: Boolean(orderId), retry: false }
