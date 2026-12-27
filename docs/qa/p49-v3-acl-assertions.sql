@@ -1,0 +1,10 @@
+BEGIN;
+SET LOCAL ROLE anon; DO $$BEGIN BEGIN EXECUTE 'SELECT 1 FROM p49qa_privacy_20261227.client_error_logs'; RAISE EXCEPTION 'permission unexpected 0'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END$$; RESET ROLE;
+SET LOCAL ROLE authenticated; DO $$BEGIN BEGIN EXECUTE 'SELECT 1 FROM p49qa_privacy_20261227.client_error_logs'; RAISE EXCEPTION 'permission unexpected 1'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END$$; RESET ROLE;
+SET LOCAL ROLE authenticated; DO $$BEGIN BEGIN EXECUTE 'INSERT INTO p49qa_privacy_20261227.client_error_logs(message) VALUES (''must_not_write'')'; RAISE EXCEPTION 'permission unexpected 2'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END$$; RESET ROLE;
+SET LOCAL ROLE authenticated; DO $$BEGIN BEGIN EXECUTE 'UPDATE p49qa_privacy_20261227.qa_sessions SET revoked_at=now()'; RAISE EXCEPTION 'permission unexpected 3'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END$$; RESET ROLE;
+SET LOCAL ROLE authenticated; DO $$BEGIN BEGIN EXECUTE 'SELECT p49qa_privacy_20261227.qa_internal_probe()'; RAISE EXCEPTION 'permission unexpected 4'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END$$; RESET ROLE;
+SET LOCAL ROLE service_role; DO $$BEGIN BEGIN EXECUTE 'SELECT 1 FROM p49qa_privacy_20261227.client_error_logs'; RAISE EXCEPTION 'permission unexpected 5'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END$$; RESET ROLE;
+SET LOCAL ROLE service_role; DO $$BEGIN BEGIN EXECUTE 'UPDATE p49qa_privacy_20261227.client_error_logs SET message=''must_not_update'''; RAISE EXCEPTION 'permission unexpected 6'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END$$; RESET ROLE;
+SET LOCAL ROLE service_role; DO $$BEGIN BEGIN EXECUTE 'DELETE FROM p49qa_privacy_20261227.client_error_logs'; RAISE EXCEPTION 'permission unexpected 7'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END$$; RESET ROLE;
+ROLLBACK; SELECT 'P49_ACL_PASS' AS result,8 AS denied_operations,(SELECT count(*) FROM p49qa_privacy_20261227.client_error_logs) AS fixture_rows;
