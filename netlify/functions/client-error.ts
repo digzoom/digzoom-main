@@ -4,12 +4,14 @@ import { parseClientError } from '../../src/lib/client-error-privacy';
 
 export const handler: Handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: '' };
-  if (!event.body || event.isBase64Encoded || event.body.length > 512) return { statusCode: 400, body: '' };
+  if (!event.body || event.isBase64Encoded || Buffer.byteLength(event.body, 'utf8') > 512) return { statusCode: 400, body: '' };
+  let input: unknown;
+  try { input = JSON.parse(event.body); }
+  catch { return { statusCode: 400, body: '' }; }
+  const row = parseClientError(input);
+  if (!row) return { statusCode: 400, body: '' };
   try {
-    const row = parseClientError(JSON.parse(event.body));
-    if (!row) return { statusCode: 400, body: '' };
     const { error } = await getSupabaseAdmin().from('client_error_logs').insert(row);
-    if (error) return { statusCode: 503, body: '' };
-    return { statusCode: 204, body: '' };
-  } catch { return { statusCode: 400, body: '' }; }
+    return { statusCode: error ? 503 : 204, body: '' };
+  } catch { return { statusCode: 503, body: '' }; }
 };
