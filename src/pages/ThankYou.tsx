@@ -1,32 +1,40 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { CheckCircle, Download, Home, Package, Clock, ShieldCheck, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { trpc } from '@/providers/trpc';
 import { toast } from 'sonner';
 import { useCart } from '@/hooks/useCart';
+import { getInitialPaidEmailLink } from '@/lib/paid-email-link';
 
 export default function ThankYou() {
+  const location = useLocation();
+  // Do not carry an authenticated receipt's state into a different order on SPA navigation.
+  return <ThankYouContent key={location.pathname + location.search} />;
+}
+
+function ThankYouContent() {
   const { lang } = useLanguage();
   const { clearCart } = useCart();
   const [orderDate] = useState(new Date());
+  const emailVisit = getInitialPaidEmailLink(window.location);
   // Read REAL order ID from localStorage (set by Checkout after createOrder)
   const [orderId] = useState(() => {
+    if (emailVisit) return emailVisit.orderId;
     const fromUrl = new URLSearchParams(window.location.search).get('order_id');
     if (fromUrl) localStorage.setItem('lastOrderId', fromUrl);
     const saved = fromUrl || localStorage.getItem('lastOrderId');
     return saved || '';
   });
   const [sessionId] = useState(() => {
+    if (emailVisit) return '';
     const fromUrl = new URLSearchParams(window.location.search).get('session_id');
     if (fromUrl) localStorage.setItem('lastCheckoutSessionId', fromUrl);
     return fromUrl || localStorage.getItem('lastCheckoutSessionId') || '';
   });
   const [accessToken] = useState(() => {
-    // New paid-email bearer is in the URL fragment, not the HTTP request.
-    // Keep it in memory: never persist it to browser storage.
-    const emailToken = new URLSearchParams(window.location.hash.slice(1)).get('delivery_token');
-    if (emailToken) return emailToken;
+    // Captured and scrubbed by bootstrap before React/analytics; no saved credential fallback.
+    if (emailVisit) return emailVisit.token || '';
     const fromUrl = new URLSearchParams(window.location.search).get('access_token');
     if (fromUrl && orderId) {
       localStorage.setItem('lastOrderAccessOrderId', orderId);
@@ -35,16 +43,11 @@ export default function ThankYou() {
     return fromUrl || (localStorage.getItem('lastOrderAccessOrderId') === orderId
       ? localStorage.getItem('lastOrderAccessToken') : '') || '';
   });
-  useEffect(() => {
-    if (new URLSearchParams(window.location.hash.slice(1)).has('delivery_token')) {
-      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-    }
-  }, []);
   const downloads = trpc.listOrderDownloads.useQuery(
     { order_id: orderId, session_id: sessionId || undefined, access_token: accessToken || undefined },
-    { enabled: Boolean(orderId), retry: false }
+    { enabled: Boolean(orderId) && (!emailVisit || Boolean(accessToken)), retry: false }
   );
-  const fulfillment = trpc.listOrderFulfillments.useQuery({order_id:orderId,session_id:sessionId||undefined,access_token:accessToken||undefined},{enabled:Boolean(orderId),retry:false});
+  const fulfillment = trpc.listOrderFulfillments.useQuery({order_id:orderId,session_id:sessionId||undefined,access_token:accessToken||undefined},{enabled:Boolean(orderId) && (!emailVisit || Boolean(accessToken)),retry:false});
   const createLink = trpc.createDownloadLink.useMutation();
 
   const handleDownload = async (orderItemId: number) => {
