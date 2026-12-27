@@ -1,0 +1,10 @@
+BEGIN;
+CREATE TABLE public.p49qa_http_20261227 (id integer PRIMARY KEY, owner_id uuid NOT NULL, marker text NOT NULL);
+ALTER TABLE public.p49qa_http_20261227 ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.p49qa_http_20261227 FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON public.p49qa_http_20261227 FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON public.p49qa_http_20261227 TO authenticated;
+CREATE POLICY p49_qa_aal2_owner ON public.p49qa_http_20261227 FOR SELECT TO authenticated USING (owner_id=(SELECT auth.uid()) AND (SELECT auth.jwt()->>'aal')='aal2');
+INSERT INTO public.p49qa_http_20261227 VALUES (1,'43b47591-2909-41c5-bb04-e714f0804e19','qa-own'),(2,'00000000-0000-4000-8000-000000000049','qa-decoy');
+COMMIT;
+SELECT 'qa_ready' AS result, (SELECT count(*) FROM public.p49qa_http_20261227) AS rows, (SELECT count(*) FROM auth.users WHERE id='43b47591-2909-41c5-bb04-e714f0804e19' AND email='p49-mfa-20261227@example.invalid' AND email_confirmed_at IS NOT NULL) AS confirmed_fixture;
