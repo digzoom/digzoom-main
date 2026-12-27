@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { errorRoute, makeClientError, parseClientError } from '../src/lib/client-error-privacy.ts';
+test('dynamic product identifier never leaves browser',()=>assert.deepEqual(makeClientError('window_error','/product/private@example.invalid'),{kind:'window_error',route:'product'}));
+test('private payment context reduced to fixed label',()=>assert.equal(errorRoute('/thank-you'), 'payment'));
+test('unknown route with secret discarded',()=>assert.equal(errorRoute('/secret-token'), 'other'));
+test('auth callback categorized without token',()=>assert.equal(errorRoute('/auth/callback'), 'auth'));
+test('untrusted legacy raw event rejected',()=>assert.equal(parseClientError({message:'secret',page_url:'https://example.invalid/?token=secret'}),null));
+test('malicious route rejected',()=>assert.equal(parseClientError({kind:'window_error',route:'payment?token=secret'}),null));
+test('malicious event kind rejected',()=>assert.equal(parseClientError({kind:'secret',route:'payment'}),null));
+test('extra raw fields ignored and null in stored row',()=>assert.deepEqual(parseClientError({kind:'window_error',route:'product',message:'secret',stack:'secret',page_url:'secret',user_agent:'secret'}),{message:'window_error',source:'browser',stack:null,page_url:'product',user_agent:null}));
+test('malformed input rejected',()=>{for(const x of [null,[],1,'secret',{}, {kind:'window_error',route:{}}])assert.equal(parseClientError(x),null)});
+test('both categories supported',()=>assert.equal(parseClientError(makeClientError('unhandled_rejection','/checkout')).message,'unhandled_rejection'));

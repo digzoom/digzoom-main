@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import posthog from 'posthog-js';
 import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { makeClientError } from '@/lib/client-error-privacy';
 
 // Google Analytics 4
 const GA4_ID = import.meta.env.VITE_GA4_ID || 'G-6JBMFTYHJ9';
@@ -87,14 +88,17 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     initGA4();
     initClarity();
-    const report = (message: string, source?: string, stack?: string) => {
-      trackGA4Event('exception', { description: message.slice(0, 150), fatal: false });
-      const body = JSON.stringify({ message, source, stack, page_url: window.location.href });
-      if (navigator.sendBeacon) navigator.sendBeacon('/api/client-error', new Blob([body], { type: 'application/json' }));
-      else void fetch('/api/client-error', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true });
+    const report = (kind: 'window_error' | 'unhandled_rejection') => {
+      const body = JSON.stringify(makeClientError(kind, window.location.pathname));
+      // No raw error, URL, referrer, cookies, stack or user agent in the payload.
+      // Do not forward errors to GA4, which may enrich the event with page context.
+      void fetch('/api/client-error', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+        keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
+      }).catch(() => { /* avoid recursive reporting */ });
     };
-    const onError = (event: ErrorEvent) => report(event.message, event.filename, event.error?.stack);
-    const onRejection = (event: PromiseRejectionEvent) => report(String(event.reason?.message || event.reason || 'Unhandled rejection'), 'promise', event.reason?.stack);
+    const onError = () => report('window_error');
+    const onRejection = () => report('unhandled_rejection');
     window.addEventListener('error', onError);
     window.addEventListener('unhandledrejection', onRejection);
     return () => { window.removeEventListener('error', onError); window.removeEventListener('unhandledrejection', onRejection); };
