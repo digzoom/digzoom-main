@@ -1,11 +1,12 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import { getSupabaseAdmin } from "./supabase-admin";
+import { verifiedAal2, hasAdminAal2 } from "./admin-mfa-server";
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "";
 const ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || "";
 
 interface TrpcContext {
-  user?: { id: string; role: string; email?: string };
+  user?: { id: string; role: string; email?: string; adminAal2?: boolean };
   ipAddress?: string;
   userAgent?: string;
   cookie?: string;
@@ -38,10 +39,13 @@ const requireAuth = t.middleware(async (opts) => {
   return opts.next({ ctx: { ...opts.ctx, user: opts.ctx.user } });
 });
 
-// Admin middleware — requires role === "admin"
+// Admin middleware — requires server-verified role AND AAL2
 const requireAdmin = t.middleware(async (opts) => {
   if (!opts.ctx.user || opts.ctx.user.role !== "admin") {
     throw new TRPCError({ code: "FORBIDDEN", message: "Admin only" });
+  }
+  if (!hasAdminAal2(opts.ctx.user)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admin MFA required" });
   }
   return opts.next({ ctx: { ...opts.ctx, user: opts.ctx.user } });
 });
@@ -97,8 +101,9 @@ export async function verifySupabaseToken(
       resolvedRole = (!profileErr && profile?.role) || "user";
     }
 
-    return { id: authUser.id, role: resolvedRole, email: authUser.email };
+    return { id: authUser.id, role: resolvedRole, email: authUser.email, adminAal2: resolvedRole === "admin" && verifiedAal2(token, authUser.id) };
   } catch {
     return undefined;
   }
 }
+

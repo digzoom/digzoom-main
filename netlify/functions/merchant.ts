@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {ownedPreviewAssets,PREVIEW_BUCKET} from '../lib/partner-assets';
 import {getSupabaseAdmin} from '../lib/supabase-admin';
 import {verifySupabaseToken} from '../lib/trpc';
+import {hasAdminAal2} from '../lib/admin-mfa-server';
 import {signReferral} from '../lib/merchant-accounting';
 import {syncMerchantPayment} from '../lib/merchant-ledger';
 import {loadMerchantSummary} from '../lib/merchant-summary';
@@ -24,7 +25,7 @@ export const handler:Handler=async(event)=>{
    const token=(event.headers.authorization||event.headers.Authorization||'').replace(/^Bearer /,'');
    const user=token?await verifySupabaseToken(token):undefined;
    if(!user)return result(401,{error:'سجّل الدخول للمتابعة'});
-   const isAdmin=user.role==='admin';
+   const isAdmin=hasAdminAal2(user);
    if(event.httpMethod==='GET') {
      if(event.queryStringParameters?.admin==='true') {
        if(!isAdmin)return result(403,{error:'للإدارة فقط'});
@@ -119,3 +120,4 @@ export const handler:Handler=async(event)=>{
    return result(200,{ok:true});
  }catch(error:any){console.error('[merchant]',error?.message);return result(400,{error:error instanceof z.ZodError?'تحقق من البيانات والروابط والأسعار':'تعذر إتمام العملية؛ تحقق من الشروط أو راجع الإدارة'});}
 };
+

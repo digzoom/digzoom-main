@@ -1,6 +1,8 @@
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import type { User } from "@db/schema";
 import { authenticateRequest } from "./kimi/auth";
+import { verifySupabaseToken as verifyCanonicalUser } from "../netlify/lib/trpc";
+import { hasAdminAal2 } from "../netlify/lib/admin-mfa-server";
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "";
 const ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || "";
@@ -61,6 +63,7 @@ export type TrpcContext = {
   req: Request;
   resHeaders: Headers;
   user?: User;
+  adminAal2?: boolean;
 };
 
 export async function createContext(
@@ -74,6 +77,11 @@ export async function createContext(
     const user = await verifySupabaseToken(token);
     if (user) {
       ctx.user = user;
+      // Legacy profile roles alone are not authoritative for administration.
+      if (user.role === "admin") {
+        const verified = await verifyCanonicalUser(token);
+        ctx.adminAal2 = verified?.id === user.unionId && hasAdminAal2(verified);
+      }
       return ctx;
     }
   }
@@ -86,3 +94,4 @@ export async function createContext(
 
   return ctx;
 }
+

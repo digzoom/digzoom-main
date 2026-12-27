@@ -34,9 +34,13 @@ function requireRole(role: string) {
       });
     }
 
+    if (role === "admin" && ctx.adminAal2 !== true) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "Admin MFA required" });
+    }
     return next({ ctx: { ...ctx, user: ctx.user } });
   });
 }
 
 export const authedQuery = t.procedure.use(requireAuth);
 export const adminQuery = authedQuery.use(requireRole("admin"));
+
