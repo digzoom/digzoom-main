@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {assessAdminMfa,verifyAdminMfa} from '../src/lib/admin-mfa-gate.ts';
+const ctx={userId:'qa-admin',token:'synthetic-session'};
+const make=(patch={})=>({validateUser:async()=>ctx.userId,assurance:async()=> 'aal1',verifiedTotp:async()=>[{id:'qa-factor',status:'verified'}],current:async()=>ctx,verify:async()=>true,...patch});
+test('confirmed aal2 gate opens',async()=>assert.deepEqual(await assessAdminMfa(make({assurance:async()=> 'aal2'}),ctx),{state:'allow'}));
+test('aal1 is challenge, not admin render',async()=>assert.deepEqual(await assessAdminMfa(make(),ctx),{state:'challenge',factorId:'qa-factor'}));
+test('unverified factor cannot challenge',async()=>assert.deepEqual(await assessAdminMfa(make({verifiedTotp:async()=>[{id:'pending',status:'unverified'}]}),ctx),{state:'enroll_required'}));
+test('unknown assurance fails closed',async()=>assert.deepEqual(await assessAdminMfa(make({assurance:async()=>null}),ctx),{state:'denied'}));
+test('backend identity mismatch denied',async()=>assert.deepEqual(await assessAdminMfa(make({validateUser:async()=> 'other'}),ctx),{state:'denied'}));
+test('network exception denied',async()=>assert.deepEqual(await assessAdminMfa(make({assurance:async()=>{throw Error('mock');}}),ctx),{state:'denied'}));
+test('session changes before allow denied',async()=>{let n=0;assert.deepEqual(await assessAdminMfa(make({assurance:async()=> 'aal2',current:async()=>++n===1?ctx:{...ctx,token:'rotated'}}),ctx),{state:'denied'});});
+test('logout during factor lookup rejected',async()=>{let n=0;assert.deepEqual(await assessAdminMfa(make({current:async()=>++n<3?ctx:null}),ctx),{state:'denied'});});
+test('challenge only uses verified factor and six digits',async()=>{let called=0;const p=make({verify:async(id,code)=>{called++;assert.equal(id,'qa-factor');assert.equal(code,'123456');return true;}});assert.equal(await verifyAdminMfa(p,ctx,{state:'challenge',factorId:'qa-factor'},'123456'),true);assert.equal(called,1);});
+test('malformed code makes zero requests',async()=>{const p=make({verify:async()=>{throw Error('should not call')}});assert.equal(await verifyAdminMfa(p,ctx,{state:'challenge',factorId:'qa-factor'},'12x456'),false);});
+test('auth changed before verification no request',async()=>{let called=0;const p=make({current:async()=>null,verify:async()=>{called++;return true;}});assert.equal(await verifyAdminMfa(p,ctx,{state:'challenge',factorId:'qa-factor'},'123456'),false);assert.equal(called,0);});
+test('verification result alone cannot allow admin',async()=>{const p=make();assert.equal(await verifyAdminMfa(p,ctx,{state:'challenge',factorId:'qa-factor'},'123456'),true);assert.equal((await assessAdminMfa(p,ctx)).state,'challenge');});

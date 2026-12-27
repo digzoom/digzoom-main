@@ -2,13 +2,14 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { ShieldCheck } from 'lucide-react';
+import AdminMfaGate from './AdminMfaGate';
 
 interface AdminGuardProps {
   children: React.ReactNode;
 }
 
 export default function AdminGuard({ children }: AdminGuardProps) {
-  const { user, isAdmin, loading } = useSupabaseAuth();
+  const { user, session, isAdmin, loading } = useSupabaseAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -62,5 +63,6 @@ export default function AdminGuard({ children }: AdminGuardProps) {
     );
   }
 
-  return <>{children}</>;
+  if (!session || session.user.id !== user.id) return null;
+  return <AdminMfaGate key={session.user.id} userId={user.id} token={session.access_token}>{children}</AdminMfaGate>;
 }
