@@ -2,6 +2,7 @@ import type {Handler} from '@netlify/functions';
 import {randomUUID} from 'node:crypto';
 import {getSupabaseAdmin} from '../lib/supabase-admin';
 import {verifySupabaseToken} from '../lib/trpc';
+import {hasAdminAal2} from '../lib/admin-mfa-server';
 import {PREVIEW_BUCKET,verifyUploadedAsset} from '../lib/partner-assets';
 import {previewFileType} from '../../src/data/partnerFiles';
 const reply=(statusCode:number,data:unknown)=>({statusCode,headers:{'Content-Type':'application/json','Cache-Control':'no-store'},body:JSON.stringify(data)});
@@ -25,7 +26,8 @@ export const handler:Handler=async event=>{
  }
  if(!/^[a-f0-9-]{36}$/.test(String(input.id)))return reply(400,{error:'الملف غير صالح'});
  let query=db.from('partner_preview_assets').select('*').eq('id',input.id);
- if(user.role!=='admin'||input.action==='complete')query=query.eq('user_id',user.id);
+ // Cross-owner previews are administrative access; owner-only flow remains available at AAL1.
+ if(input.action!=='preview'||!hasAdminAal2(user))query=query.eq('user_id',user.id);
  const {data:asset,error}=await query.maybeSingle();if(error)throw error;if(!asset)return reply(404,{error:'الملف غير موجود'});
  if(input.action==='complete'){
    await verifyUploadedAsset(asset);
