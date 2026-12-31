@@ -228,15 +228,19 @@ export const adminRouter = createRouter({
   }),
 
   /* ─── Store Settings ─── */
-  listSettings: publicQuery.query(async () => {
+  listSettings: adminQuery.query(async () => {
+    // Only SettingsTab in AdminDashboard consumes these records. Never expose
+    // updater identity, timestamps or other unexpected backend columns.
     const { data, error } = await admin()
       .from('store_settings')
-      .select('*')
+      .select('id,key,value,group_name,label_ar,label_en,input_type,options,sort_order')
       .eq('is_active', true)
       .order('group_name', { ascending: true })
       .order('sort_order', { ascending: true });
-    if (error) throw new Error(error.message);
-    return data || [];
+    if (error) throw new Error("Unable to load store settings");
+    return (data || []).map(({id,key,value,group_name,label_ar,label_en,input_type,options,sort_order}:any)=>({
+      id,key,value,group_name,label_ar,label_en,input_type,options,sort_order,
+    }));
   }),
 
   updateSetting: adminQuery
