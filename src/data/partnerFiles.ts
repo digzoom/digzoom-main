@@ -16,7 +16,7 @@ export const PREVIEW_MIMES: Record<string,string> = {
 };
 export function previewFileType(name:string,size:number){
  const ext=name.split('.').pop()?.toLowerCase()||'',mime=PREVIEW_MIMES[ext];
- if(!mime)throw new Error('نوع الملف غير مدعوم. اجمع ملفات القالب داخل ZIP.');
+ if(!Object.hasOwn(PREVIEW_MIMES,ext)||typeof mime!=='string')throw new Error('نوع الملف غير مدعوم. اجمع ملفات القالب داخل ZIP.');
  if(!Number.isSafeInteger(size)||size<1||size>PREVIEW_MAX_BYTES)throw new Error('الحد الأقصى للملف 25 ميجابايت.');
  return {ext,mime};
 }

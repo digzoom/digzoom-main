@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {getSupabaseAdmin} from '../lib/supabase-admin';
 import {verifySupabaseToken} from '../lib/trpc';
 import {hasAdminAal2} from '../lib/admin-mfa-server';
-import {PREVIEW_BUCKET,verifyUploadedAsset} from '../lib/partner-assets';
+import {PREVIEW_BUCKET,verifyUploadedAsset,assertPreviewAssetBinding,assertPreviewSignedUrl} from '../lib/partner-assets';
 import {previewFileType} from '../../src/data/partnerFiles';
 const reply=(statusCode:number,data:unknown)=>({statusCode,headers:{'Content-Type':'application/json','Cache-Control':'no-store'},body:JSON.stringify(data)});
 export const handler:Handler=async event=>{
@@ -28,7 +28,8 @@ export const handler:Handler=async event=>{
  let query=db.from('partner_preview_assets').select('*').eq('id',input.id);
  // Cross-owner previews are administrative access; owner-only flow remains available at AAL1.
  if(input.action!=='preview'||!hasAdminAal2(user))query=query.eq('user_id',user.id);
- const {data:asset,error}=await query.maybeSingle();if(error)throw error;if(!asset)return reply(404,{error:'الملف غير موجود'});
+ const {data:asset,error}=await query.maybeSingle();if(error)throw error;if(!asset||asset.id!==input.id||((input.action!=='preview'||!hasAdminAal2(user))&&asset.user_id!==user.id))return reply(404,{error:'الملف غير موجود'});
+ assertPreviewAssetBinding(asset);
  if(input.action==='complete'){
    await verifyUploadedAsset(asset);
    const {error:e}=await db.from('partner_preview_assets').update({status:'uploaded'}).eq('id',asset.id).eq('user_id',user.id);if(e)throw e;
@@ -37,8 +38,8 @@ export const handler:Handler=async event=>{
  if(input.action==='preview'&&asset.status==='uploaded'){
    const inline=asset.mime_type.startsWith('image/')||asset.mime_type.startsWith('video/')||asset.mime_type==='application/pdf';
    const {data,error:e}=await db.storage.from(PREVIEW_BUCKET).createSignedUrl(asset.storage_path,300,inline?{}:{download:asset.name});
-   if(e)throw e;return reply(200,{id:asset.id,name:asset.name,mime_type:asset.mime_type,size_bytes:asset.size_bytes,url:data.signedUrl});
+   if(e)throw e;return reply(200,{id:asset.id,name:asset.name,mime_type:asset.mime_type,size_bytes:asset.size_bytes,url:assertPreviewSignedUrl(data?.signedUrl,asset.storage_path)});
  }
  return reply(400,{error:'الإجراء غير متاح'});
- }catch(error:any){console.error('[partner-upload]',error?.message);return reply(400,{error:typeof error?.message==='string'&&/[\u0600-\u06ff]/.test(error.message)?error.message:'تعذر رفع الملف؛ أعد المحاولة'});}
+ }catch(error:any){console.error('[partner-upload] request failed');const safeMessages=new Set(['الملف غير صالح','الملف المرفوع لا يطابق البيانات','تعذر التحقق من الملف','الملف غير قابل للقراءة','محتوى الملف لا يطابق نوعه','نوع الملف غير مدعوم. اجمع ملفات القالب داخل ZIP.','الحد الأقصى للملف 25 ميجابايت.']);return reply(400,{error:safeMessages.has(error?.message)?error.message:'تعذر رفع الملف؛ أعد المحاولة'});}
 };

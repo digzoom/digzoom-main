@@ -1,15 +1,35 @@
 import {getSupabaseAdmin} from './supabase-admin';
 import {previewFileType} from '../../src/data/partnerFiles';
 export const PREVIEW_BUCKET='partner-previews';
+const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+export function assertPreviewAssetBinding(asset:any){
+ if(!asset||!UUID.test(asset.id)||!UUID.test(asset.user_id)||typeof asset.name!=='string'||!Number.isSafeInteger(asset.size_bytes))throw new Error('الملف غير صالح');
+ const {ext,mime}=previewFileType(asset.name,asset.size_bytes);
+ if(asset.mime_type!==mime||asset.storage_path!==`${asset.user_id}/${asset.id}.${ext}`)throw new Error('الملف غير صالح');
+}
+export function assertPreviewSignedUrl(value:unknown,path:string){
+ if(typeof value!=='string')throw new Error('تعذر التحقق من الملف');
+ const base=new URL(process.env.VITE_SUPABASE_URL||''),url=new URL(value);
+ if(base.protocol!=='https:'||url.protocol!=='https:'||url.origin!==base.origin||url.username||url.password||url.hash||
+ url.pathname!==`/storage/v1/object/sign/${PREVIEW_BUCKET}/${path}`||url.searchParams.getAll('token').length!==1||!url.searchParams.get('token')||
+ [...url.searchParams.keys()].some(k=>k!=='token'&&k!=='download'))throw new Error('تعذر التحقق من الملف');
+ return value;
+}
 export async function ownedPreviewAssets(ids:unknown,userId:string,required=true){
  if(!Array.isArray(ids)||ids.length>3||ids.some(id=>typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))||new Set(ids).size!==ids.length||(required&&!ids.length))throw new Error('ارفع ملف معاينة واحدًا على الأقل، وبحد أقصى 3 ملفات');
  if(!ids.length)return [];
  const db:any=getSupabaseAdmin();
  const {data,error}=await db.from('partner_preview_assets').select('*').in('id',ids).eq('user_id',userId).eq('status','uploaded');
  if(error||data?.length!==ids.length)throw new Error('ملفات المعاينة غير متاحة لهذا الحساب');
- return ids.map(id=>data.find((a:any)=>a.id===id));
+ return ids.map(id=>{
+   const asset=data.find((a:any)=>a.id===id);
+   assertPreviewAssetBinding(asset);
+   if(asset.user_id!==userId||asset.status!=='uploaded')throw new Error('ملفات المعاينة غير متاحة لهذا الحساب');
+   return asset;
+ });
 }
 export async function verifyUploadedAsset(asset:any){
+ assertPreviewAssetBinding(asset);
  const db:any=getSupabaseAdmin(),{data,error}=await db.storage.from(PREVIEW_BUCKET).info(asset.storage_path);
  const size=data?.size??data?.metadata?.size,mime=data?.contentType??data?.metadata?.mimetype;
  if(error||size!==Number(asset.size_bytes)||mime!==asset.mime_type)throw new Error('الملف المرفوع لا يطابق البيانات');
@@ -17,7 +37,7 @@ export async function verifyUploadedAsset(asset:any){
  // Inspect only a small prefix; never execute or unpack preview files.
  const {data:signed,error:signError}=await db.storage.from(PREVIEW_BUCKET).createSignedUrl(asset.storage_path,60);
  if(signError||!signed?.signedUrl)throw new Error('تعذر التحقق من الملف');
- const response=await fetch(signed.signedUrl,{headers:{Range:'bytes=0-15'},signal:AbortSignal.timeout(10000)});
+ const response=await fetch(assertPreviewSignedUrl(signed.signedUrl,asset.storage_path),{redirect:'error',headers:{Range:'bytes=0-15'},signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw new Error('تعذر التحقق من الملف');
  const reader=response.body?.getReader(); if(!reader)throw new Error('الملف غير قابل للقراءة');
  const {value}=await reader.read();await reader.cancel();
