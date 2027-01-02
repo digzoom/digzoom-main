@@ -135,7 +135,7 @@ describe('storefront integration', () => {
     expect(meta('twitter:url')).toBe('https://digzoom.com/contact');
     expect(document.querySelectorAll('script[data-product-schema]')).toHaveLength(0);
     await click('[data-testid="invalid-product"]');
-    expect(document.title).toBe('DigZoom | Subscriptions, Games and Software');
+    expect(document.title).toBe('DigZoom | Digital Products and Business Services');
     expect(meta('twitter:url')).toBe('https://digzoom.com/product/5/extra');
   });
 

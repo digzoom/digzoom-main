@@ -1,6 +1,6 @@
 import type { Category, Product } from "@/types/database";
 
-const CACHE_KEY = "digzoom-storefront-v2";
+const CACHE_KEY = "digzoom-storefront-v3";
 const MAX_AGE = 15 * 60 * 1000;
 
 export type StorefrontSnapshot = {

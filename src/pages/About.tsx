@@ -169,6 +169,14 @@ export default function About() {
           </div>
         </div>
 
+        <section id="projects" className="mx-auto mb-16 max-w-3xl rounded-3xl border border-white/10 bg-slate-900 p-7">
+          <h2 className="text-2xl font-bold text-white">{lang === 'ar' ? 'مشاريع الشركة' : 'Our projects'}</h2>
+          <h3 className="mt-5 text-xl font-semibold text-lime-300">{lang === 'ar' ? 'زر للتقنية' : 'ZIRR Tech'}</h3>
+          <p className="my-4 leading-8 text-slate-200">{lang === 'ar'
+            ? 'تملك شركة DIGZOOM LIMITED LIABILITY COMPANY المسجّلة في وايومنغ بالولايات المتحدة الأمريكية منصة زر للتقنية وتشغّلها. تساعد المنصة الشركات على إدارة محادثات العملاء وأتمتة المبيعات وخدمة العملاء بالذكاء الاصطناعي.'
+            : 'ZIRR Tech is owned and operated by DIGZOOM LIMITED LIABILITY COMPANY, registered in Wyoming, United States. The platform helps businesses manage customer conversations and automate sales and support with AI.'}</p>
+          <a className="text-lime-300 underline underline-offset-4" href={lang === 'ar' ? 'https://zirrtech.com/about/' : 'https://zirrtech.com/en/about/'}>{lang === 'ar' ? 'تعرّف على زر للتقنية' : 'About ZIRR Tech'}</a>
+        </section>
         {/* Brand Identity */}
         <div className="mb-20" id="identity">
           <h2 className="text-3xl font-bold text-white text-center mb-4">

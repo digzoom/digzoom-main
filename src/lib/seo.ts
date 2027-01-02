@@ -17,18 +17,18 @@ function metadataImage(image?: string): string {
 }
 
 const catalogDescription = {
-  ar: 'تسوّق الاشتراكات وبطاقات الشحن والألعاب والبرامج وأدوات الذكاء الاصطناعي والقوالب الرقمية، في مكان واحد.',
-  en: 'Shop subscriptions, gift cards, games, software, AI tools and digital templates in one place.',
+  ar: 'استكشف القوالب الرقمية وأدوات العمل وخدمات التسويق وإدارة المتاجر وأتمتة خدمة العملاء من ديجي زوم.',
+  en: 'Explore digital templates, business tools, marketing, store management and customer service automation from DigZoom.',
 };
 
 const descriptions: Record<string, LocalizedText> = {
   '/': {
-    ar: ['ديج زوم | متجر الاشتراكات والألعاب والبرامج', catalogDescription.ar],
-    en: ['DigZoom | Subscriptions, Games and Software', catalogDescription.en],
+    ar: ['ديج زوم | منتجات رقمية وخدمات أعمال', catalogDescription.ar],
+    en: ['DigZoom | Digital Products and Business Services', catalogDescription.en],
   },
   '/store': {
-    ar: ['متجر ديج زوم | اشتراكات وألعاب وبرامج', catalogDescription.ar],
-    en: ['DigZoom Store | Subscriptions, Games and Software', catalogDescription.en],
+    ar: ['متجر ديج زوم | منتجات رقمية وخدمات أعمال', catalogDescription.ar],
+    en: ['DigZoom Store | Digital Products and Business Services', catalogDescription.en],
   },
   '/shop': {
     ar: ['تصفّح المنتجات | ديج زوم', catalogDescription.ar],

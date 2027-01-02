@@ -44,7 +44,7 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
       eyebrow: ar ? "DIGZOOM STORE" : "DIGZOOM STORE",
       title: ar ? "عالمك الرقمي،" : "Your digital world,",
       accent: ar ? "في مكان واحد." : "in one place.",
-      text: ar ? "اشتراكاتك، ألعابك، برامجك وأدوات الذكاء الاصطناعي." : "Subscriptions, games, software and AI tools.",
+      text: ar ? "قوالب رقمية وأدوات عمل وخدمات تسويق لمشروعك." : "Digital templates, business tools and marketing services.",
       cta: ar ? "تصفح الأقسام" : "Browse departments",
       href: "#departments",
     },
@@ -148,6 +148,12 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
 
       <section id="departments" className="scroll-mt-24 bg-white"><div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <a href={ar ? "https://zirrtech.com/" : "https://zirrtech.com/en/"} className="flex flex-col justify-between rounded-3xl bg-slate-950 p-7 text-white hover:bg-slate-900">
+            <span className="text-xs font-bold tracking-widest text-lime-300">{ar ? "من مشاريع ديجي زوم" : "A DIGZOOM PLATFORM"}</span>
+            <h2 className="my-4 text-3xl font-bold">{ar ? "زر للتقنية" : "ZIRR Tech"}</h2>
+            <p className="mb-6 leading-7 text-slate-200">{ar ? "نظّم محادثات العملاء وتابع طلبات البيع مع فريقك من مكان واحد." : "Manage customer conversations and track sales requests with your team in one place."}</p>
+            <span className="flex items-center gap-2 font-bold text-lime-300">{ar ? "استكشف المنصة" : "Explore the platform"} <Arrow size={18} /></span>
+          </a>
           {storefrontSections.map(section => <SectionCard key={section.slug} section={section} ar={ar} count={counts[section.slug]} />)}
         </div>
       </div></section>

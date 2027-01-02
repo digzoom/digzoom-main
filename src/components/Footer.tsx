@@ -174,7 +174,8 @@ export default function Footer() {
             </div>
           </div>
           {!isCheckoutPage && <div className="text-center pt-4 border-t border-white/[0.02]">
-            <p className="text-gray-600 text-xs uppercase tracking-wider">
+            <a className="text-sm text-lime-300 hover:underline" href={lang === "ar" ? "https://zirrtech.com/" : "https://zirrtech.com/en/"}>{lang === "ar" ? "زر للتقنية إحدى منصات ديجي زوم" : "ZIRR Tech is a DigZoom platform"}</a>
+            <p dir="ltr" className="mt-3 text-gray-400 text-xs tracking-wider">
               DIGZOOM LIMITED LIABILITY COMPANY &middot; WYOMING, USA &middot;
               info@digzoom.com
             </p>

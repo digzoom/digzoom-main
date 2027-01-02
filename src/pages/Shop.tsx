@@ -22,7 +22,15 @@ import { storefrontSections, getStorefrontSection, matchesBrand } from "@/data/s
 
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const urlCat = searchParams.get("category") || "all";
+  const requestedCategory = searchParams.get("category");
+  const urlCat = requestedCategory === "subscriptions" ? "all" : requestedCategory || "all";
+  useEffect(() => {
+    if (requestedCategory !== "subscriptions") return;
+    const clean = new URLSearchParams(searchParams);
+    clean.delete("category");
+    clean.delete("brand");
+    setSearchParams(clean, { replace: true });
+  }, [requestedCategory, searchParams, setSearchParams]);
   const urlSearch = searchParams.get("search") || "";
   const urlSort = searchParams.get("sort") || "default";
   const freeOnly = searchParams.get("price") === "free";

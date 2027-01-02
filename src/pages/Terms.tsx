@@ -7,7 +7,7 @@ export default function Terms() {
   const isAr = lang === 'ar';
   const Arrow = isAr ? ArrowLeft : ArrowRight;
   const c = isAr ? {
-    home:'الرئيسية', title:'شروط الاستخدام', updated:'آخر تحديث: 17 سبتمبر 2026',
+    home:'الرئيسية', title:'شروط الاستخدام', updated:'آخر تحديث: 2 يناير 2027',
     sections:[
       ['قبول الشروط','باستخدام digzoom.com فإنك توافق على هذه الشروط وسياسة الخصوصية والاسترجاع والتسليم. إذا لم توافق، فلا تستخدم الموقع أو تشترِ منه.'],
       ['المنتجات والأسعار والدفع','نبيع منتجات رقمية ونقدم خدمات تسويق رقمية. تُعرض الأسعار والعملة بوضوح قبل الشراء. الضرائب القانونية المطبقة، إن وجدت، تظهر قبل الدفع. لا تتم أي عملية دفع إلا عبر بوابة دفع معتمدة عند تفعيلها.'],
@@ -16,9 +16,9 @@ export default function Terms() {
       ['الخدمات الرقمية','قبل بدء أي خدمة، يتم توضيح السعر والنطاق والمخرجات والمدة والمتطلبات. أي تغيير خارج النطاق قد يتطلب عرضًا ومدة إضافيين.'],
       ['الاستخدام المقبول والمسؤولية','يُمنع استخدام الموقع أو منتجاته في نشاط غير قانوني أو محاولة الوصول غير المصرح به. نقدم المنتجات كما وُصفت، وفي حدود ما يسمح به القانون لا نتحمل خسائر غير مباشرة ناشئة عن إساءة الاستخدام.'],
     ],
-    contact:'الجهة القانونية والتواصل', contactText:'DIGZOOM LIMITED LIABILITY COMPANY — Wyoming, United States. للاستفسارات: info@digzoom.com.',
+    contact:'الجهة القانونية والتواصل', contactText: 'تملك شركة DIGZOOM LIMITED LIABILITY COMPANY المسجّلة في وايومنغ بالولايات المتحدة الأمريكية متجر ديجي زوم ومنصة زر للتقنية وتشغّلهما. للتواصل بشأن المتجر: info@digzoom.com. لمنصة زر سياساتها المنشورة على zirrtech.com.',
   }:{
-    home:'Home', title:'Terms of Service', updated:'Last updated: September 17, 2026',
+    home:'Home', title:'Terms of Service', updated:'Last updated: January 2, 2027',
     sections:[
       ['Acceptance of terms','By using digzoom.com, you agree to these Terms and our Privacy, Refund, and Delivery Policies. If you do not agree, do not use the website or make a purchase.'],
       ['Products, pricing, and payment','We sell digital products and provide digital marketing services. Prices and currency are displayed before purchase. Any legally applicable taxes are shown before payment. Payments are processed only through an approved payment provider when checkout is enabled.'],
@@ -27,7 +27,7 @@ export default function Terms() {
       ['Digital services','Before a service begins, we define the price, scope, deliverables, timeline, and customer requirements. Work outside the agreed scope may require a separate quote and timeline.'],
       ['Acceptable use and liability','You may not use the website or products for unlawful activity or attempt unauthorized access. We provide products as described and, to the extent permitted by law, are not responsible for indirect losses caused by misuse.'],
     ],
-    contact:'Legal entity and contact', contactText:'DIGZOOM LIMITED LIABILITY COMPANY — Wyoming, United States. Contact: info@digzoom.com.',
+    contact:'Legal entity and contact', contactText: 'DIGZOOM LIMITED LIABILITY COMPANY, registered in Wyoming, United States, owns and operates DigZoom and ZIRR Tech. For store inquiries, contact info@digzoom.com. Separate platform policies are available at zirrtech.com.',
   };
   const icons=[<UserCheck/>,<ShoppingBag/>,<FileText/>,<Copyright/>,<Briefcase/>,<AlertTriangle/>];
   return <div className="min-h-screen bg-[#0a0a0f] pt-20 md:pt-24 pb-16" dir={isAr?'rtl':'ltr'}><div className="max-w-3xl mx-auto px-4 sm:px-6">
