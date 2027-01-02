@@ -3,25 +3,17 @@ import { Link, useLocation } from "react-router";
 import {
   BriefcaseBusiness,
   ChevronDown,
-  Sparkles,
-  Layers3,
-  CreditCard,
-  Flame,
-  Gamepad2,
   Gift,
   Globe,
   Home,
   KeyRound,
-  Laptop2,
   LogIn,
   LogOut,
   Menu,
   Package,
   ShieldCheck,
   ShoppingCart,
-  Search,
   Store,
-  Tag,
   UploadCloud,
   UserCircle,
   X,
@@ -32,43 +24,25 @@ import type { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 
 const primaryLinks = (isAr: boolean) => [
   { name: isAr ? "الرئيسية" : "Home", path: "/", icon: Home },
-  { name: isAr ? "العروض" : "Offers", path: "/shop?sort=offers", icon: Tag },
+  { name: isAr ? "خدمات ديج زوم" : "DigZoom services", path: "/marketing", icon: BriefcaseBusiness },
   { name: isAr ? "هدايا مجانية" : "Free gifts", path: "/freebies", icon: Gift },
-  { name: isAr ? "الأكثر مبيعًا" : "Best sellers", path: "/shop?sort=popular", icon: Flame },
-  { name: isAr ? "الذكاء الاصطناعي" : "AI", path: "/shop?category=ai", icon: Sparkles },
-  { name: isAr ? "البرامج" : "Software", path: "/shop?category=software", icon: Laptop2 },
-  { name: isAr ? "الألعاب" : "Gaming", path: "/shop?category=gaming", icon: Gamepad2 },
-  { name: isAr ? "المنتجات الرقمية" : "Digital products", path: "/shop?category=templates", icon: Layers3 },
-  { name: isAr ? "بطاقات الشحن" : "Recharge cards", path: "/shop?category=recharge", icon: CreditCard },
+  { name: isAr ? "بيع منتجاتك معنا" : "Sell with us", path: "/partners", icon: UploadCloud },
+  { name: isAr ? "من نحن" : "About us", path: "/about", icon: Store },
 ];
 
 const sideLinks = (isAr: boolean) => [
   ...primaryLinks(isAr),
-  { name: isAr ? "خدمات ديج زوم" : "DigZoom services", path: "/marketing", icon: BriefcaseBusiness },
   { name: isAr ? "سوق الأصول الرقمية" : "Digital assets", path: "/digital-assets", icon: KeyRound },
-  { name: isAr ? "بيع منتجاتك معنا" : "Sell with us", path: "/partners", icon: UploadCloud },
-  { name: isAr ? "منتجات مجانية" : "Free products", path: "/shop?price=free", icon: Gift },
-  { name: "DigZoom Pass", path: "/#digzoom-pass", icon: ShieldCheck },
-  { name: isAr ? "المتجر" : "Store", path: "/shop", icon: Store },
 ];
 
 
 const menuDetails: Record<string, { color: string; badge: string; ar: string; en: string }> = {
   '/': { color: '#60a5fa', badge: 'DZ', ar: 'كل عالمك الرقمي', en: 'Your digital world' },
-  '/shop?sort=offers': { color: '#fb7185', badge: '%', ar: 'خصومات وباقات', en: 'Deals & bundles' },
   '/freebies': { color: '#5eead4', badge: '↓', ar: 'قوالب وصور ودليل مجاني', en: 'Free templates, visuals & guide' },
-  '/shop?sort=popular': { color: '#fb923c', badge: '★', ar: 'اكتشف المنتجات البارزة', en: 'Discover featured products' },
-  '/shop?category=ai': { color: '#2dd4bf', badge: 'AI', ar: 'كتابة، تصميم وإنتاج', en: 'Writing, design & creation' },
-  '/shop?category=software': { color: '#60a5fa', badge: '+', ar: 'برامج العمل والتصميم', en: 'Work & design software' },
-  '/shop?category=gaming': { color: '#a78bfa', badge: '✦', ar: 'ألعاب، بطاقات وشحن', en: 'Games, cards & top-ups' },
-  '/shop?category=templates': { color: '#34d399', badge: '↓', ar: 'قوالب، كتب وتصاميم', en: 'Templates, books & designs' },
-  '/shop?category=recharge': { color: '#fbbf24', badge: 'ϟ', ar: 'رصيد وبطاقات اتصال', en: 'Balance & mobile cards' },
+  "/about": { color:"#a5b4fc", badge:"DZ", ar:"الشركة ومشاريعها", en:"The company and its projects" },
   '/marketing': { color: '#38bdf8', badge: '↗', ar: 'موقعك ومحتواك وتسويقك', en: 'Websites, content & marketing' },
   '/digital-assets': { color: '#c084fc', badge: '◈', ar: 'مواقع وأصول قابلة للنقل', en: 'Transferable sites & assets' },
   '/partners': { color: '#2dd4bf', badge: '+', ar: 'قدّم منتجك للمراجعة', en: 'Submit your product for review' },
-  '/shop?price=free': { color: '#f472b6', badge: '0', ar: 'تصفّح المنتجات المجانية', en: 'Explore free products' },
-  '/#digzoom-pass': { color: '#fbbf24', badge: '★', ar: 'اكتشف مزايا ديج زوم', en: 'Discover DigZoom benefits' },
-  '/shop': { color: '#818cf8', badge: 'DZ', ar: 'تصفّح جميع المنتجات', en: 'Browse all products' },
 };
 
 type NavigationProps = Pick<ReturnType<typeof useSupabaseAuth>, 'user' | 'isAdmin' | 'logout'>;
@@ -146,18 +120,6 @@ export default function StoreNavigation({user, isAdmin, logout}: NavigationProps
               ))}
             </div>
 
-            <form action="/shop" method="get" className="hidden min-w-[220px] max-w-[320px] flex-1 items-center lg:flex">
-              <div className="relative w-full">
-                <Search className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 ${isAr ? "right-3" : "left-3"}`} />
-                <input
-                  name="search"
-                  aria-label={isAr ? 'ابحث عن منتج' : 'Search products'}
-                  type="search"
-                  placeholder={isAr ? "ابحث عن منتج..." : "Search products..."}
-                  className={`w-full rounded-xl border border-white/10 bg-white/[.05] py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-400/40 focus:bg-white/[.07] ${isAr ? "pr-10 pl-3" : "pl-10 pr-3"}`}
-                />
-              </div>
-            </form>
 
             <div className="flex items-center gap-1 sm:gap-2">
               <button

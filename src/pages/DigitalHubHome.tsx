@@ -19,15 +19,13 @@ import { useSupabaseProducts } from "@/hooks/useSupabaseProducts";
 import { useCart } from "@/hooks/useCart";
 import { productDescription, productTitle } from "@/lib/i18n";
 import { toast } from "sonner";
-import { storefrontSections } from "@/data/storefrontSections";
-import SectionCard from "@/components/SectionCard";
 
 export default function DigitalHubHome() {
   const catalog = useSupabaseProducts();
   return <StorefrontView {...catalog} />;
 }
 
-export function StorefrontView({products, categories: dbCategories, loading}: Pick<ReturnType<typeof useSupabaseProducts>, 'products' | 'categories' | 'loading'>) {
+export function StorefrontView({products, loading}: Pick<ReturnType<typeof useSupabaseProducts>, 'products' | 'categories' | 'loading'>) {
   const { lang } = useLanguage();
   const ar = lang === "ar";
   const Arrow = ar ? ArrowLeft : ArrowRight;
@@ -40,12 +38,12 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
 
   const slides = [
     {
-      image: "/images/digzoom/store-hero-lifestyle-v1.webp",
+      image: "",
       eyebrow: ar ? "DIGZOOM STORE" : "DIGZOOM STORE",
       title: ar ? "عالمك الرقمي،" : "Your digital world,",
       accent: ar ? "في مكان واحد." : "in one place.",
       text: ar ? "قوالب رقمية وأدوات عمل وخدمات تسويق لمشروعك." : "Digital templates, business tools and marketing services.",
-      cta: ar ? "تصفح الأقسام" : "Browse departments",
+      cta: ar ? "استكشف زر للتقنية" : "Explore ZIRR Tech",
       href: "#departments",
     },
     {
@@ -85,13 +83,6 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
   const discounted = sortedProducts.filter(p => typeof p.original_price === "number" && p.original_price > p.price).slice(0, 8);
   const freeProducts = sortedProducts.filter(p => p.price === 0).slice(0, 8);
 
-  const counts = Object.fromEntries(
-    dbCategories.map(category => [
-      category.slug,
-      products.filter(product => product.category_id === category.id).length,
-    ]),
-  ) as Record<string, number>;
-
   const add = (product: (typeof products)[0]) => {
     addToCart(product as any);
     toast.success(ar ? "تمت الإضافة إلى السلة" : "Added to cart");
@@ -109,7 +100,15 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
             <div aria-hidden="true" className="aspect-[3/2] md:hidden" />
             {slides.map((item, index) => (
               <div key={item.href} aria-hidden={index !== slide} className={`absolute inset-x-0 top-0 aspect-[3/2] overflow-hidden md:inset-0 md:aspect-auto transition-opacity duration-700 ${index === slide ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-                <img src={item.image} alt={item.title} style={{ animationPlayState: heroPaused || manualPaused ? "paused" : "running" }} className={`${index === slide ? "digzoom-hero-drift " : ""}${index === 0 ? "h-full w-full object-cover object-left md:object-contain md:object-top" : "h-full w-full object-cover"}`} />
+                {index === 0 ? (
+                  <div aria-hidden="true" className="absolute inset-y-0 left-0 flex w-full items-center justify-center bg-gradient-to-br from-indigo-200 via-violet-100 to-transparent p-5 md:w-1/2 md:p-10">
+                    <div className="w-full max-w-md rounded-3xl border border-white bg-white/95 p-4 shadow-xl sm:p-7">
+                      <div className="mb-3 flex items-center justify-between text-xs font-black tracking-widest text-indigo-700 sm:mb-6"><span>DigZoom</span><span>{ar ? "رحلة العميل" : "CUSTOMER JOURNEY"}</span></div>
+                      {(ar ? ["اكتشاف خدمتك", "محادثة مع فريقك", "استلام عرض السعر"] : ["Discover your service", "Talk with your team", "Receive a quote"]).map((step,i)=>
+                        <div key={step} className="flex items-center gap-3 border-t border-slate-100 py-2 font-bold sm:py-4"><span className="rounded-xl bg-indigo-50 px-3 py-1 text-sm text-indigo-700">0{i+1}</span>{step}</div>)}
+                    </div>
+                  </div>
+                ) : <img src={item.image} alt={item.title} className="h-full w-full object-cover" />}
                 {index !== 0 && <div className="absolute inset-0 hidden bg-gradient-to-r from-[#11132d]/90 via-[#141633]/65 to-[#161c43]/10 md:block rtl:bg-gradient-to-l" />}
               </div>
             ))}
@@ -127,7 +126,7 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
                   <Link onClick={slide === 0 ? (event) => { event.preventDefault(); document.getElementById("departments")?.scrollIntoView({ behavior: "smooth", block: "start" }); } : undefined} to={current.href} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 px-5 font-black text-white shadow-[0_18px_60px_rgba(59,130,246,.25)] md:min-h-14 md:px-7">
                     {current.cta}<Arrow className="h-5 w-5" />
                   </Link>
-                  {slide !== 0 && <Link to="/shop" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-indigo-300 bg-white px-5 font-bold text-slate-900 transition-colors hover:bg-indigo-50 md:min-h-14 md:border-white/30 md:bg-black/40 md:px-7 md:text-white md:backdrop-blur-xl md:hover:bg-black/60">{ar ? "استكشف المتجر" : "Explore store"}</Link>}
+                  {slide !== 0 && <Link to="/about" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-indigo-300 bg-white px-5 font-bold text-slate-900 transition-colors hover:bg-indigo-50 md:min-h-14 md:border-white/30 md:bg-black/40 md:px-7 md:text-white md:backdrop-blur-xl md:hover:bg-black/60">{ar ? "من نحن" : "About us"}</Link>}
                 </div>
                 <div className={`mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold md:mt-8 md:gap-x-6 md:gap-y-3 md:text-sm ${slide === 0 ? "text-slate-600" : "text-slate-600 md:text-slate-200"}`}>
                   <span className="inline-flex items-center gap-2"><Zap className={`h-4 w-4 text-amber-700 ${slide === 0 ? "" : "md:text-amber-300"}`} />{ar ? "تسليم رقمي" : "Digital delivery"}</span>
@@ -147,43 +146,24 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
       </section>
 
       <section id="departments" className="scroll-mt-24 bg-white"><div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <a href={ar ? "https://zirrtech.com/" : "https://zirrtech.com/en/"} className="flex flex-col justify-between rounded-3xl bg-slate-950 p-7 text-white hover:bg-slate-900">
-            <span className="text-xs font-bold tracking-widest text-lime-300">{ar ? "من مشاريع ديجي زوم" : "A DIGZOOM PLATFORM"}</span>
-            <h2 className="my-4 text-3xl font-bold">{ar ? "زر للتقنية" : "ZIRR Tech"}</h2>
-            <p className="mb-6 leading-7 text-slate-200">{ar ? "نظّم محادثات العملاء وتابع طلبات البيع مع فريقك من مكان واحد." : "Manage customer conversations and track sales requests with your team in one place."}</p>
+        <div>
+          <a href={ar ? "https://zirrtech.com/" : "https://zirrtech.com/en/"} className="grid gap-x-8 gap-y-2 md:grid-cols-2 md:items-center rounded-3xl bg-slate-950 p-7 text-white hover:bg-slate-900">
+            <span className="md:col-span-2 text-xs font-bold tracking-widest text-lime-300">{ar ? "من مشاريع ديجي زوم" : "A DIGZOOM PLATFORM"}</span>
+            <h2 className="my-4 text-3xl md:text-4xl font-bold">{ar ? "زر للتقنية" : "ZIRR Tech"}</h2>
+            <p className="mb-4 md:mb-0 leading-7 text-slate-200">{ar ? "نظّم محادثات العملاء وتابع طلبات البيع مع فريقك من مكان واحد." : "Manage customer conversations and track sales requests with your team in one place."}</p>
             <span className="flex items-center gap-2 font-bold text-lime-300">{ar ? "استكشف المنصة" : "Explore the platform"} <Arrow size={18} /></span>
           </a>
-          {storefrontSections.map(section => <SectionCard key={section.slug} section={section} ar={ar} count={counts[section.slug]} />)}
         </div>
       </div></section>
 
       <section className="bg-white pb-12"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-fuchsia-50 p-7 sm:flex-row sm:items-center sm:p-9"><div><div className="flex items-center gap-2 text-sm font-black text-indigo-700"><Gift size={18}/>{ar ? 'هدايا مجانية من DigZoom' : 'Free DigZoom gifts'}</div><h2 className="mt-2 text-2xl font-black text-slate-950 sm:text-3xl">{ar ? 'قوالب صور ودليل تسويق جاهزة للتنزيل' : 'Visual templates and a marketing guide to download'}</h2><p className="mt-2 text-slate-600">{ar ? 'أربع هدايا أصلية لأصحاب المشاريع، بالعربية والإنجليزية.' : 'Four original gifts for growing businesses, in Arabic and English.'}</p></div><Link to="/freebies" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-6 font-black text-white hover:bg-indigo-800">{ar ? 'استعرض الهدايا' : 'Explore gifts'}<Arrow size={18}/></Link></div></div></section>
 
-      <section className="border-y border-slate-200 bg-[#f8fafc]">
-        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <div className="flex gap-3 overflow-x-auto pb-1">
-            {[
-              ["STC","bg-violet-50 text-violet-700"],
-              ["Mobily","bg-sky-50 text-sky-700"],
-              ["Zain","bg-emerald-50 text-emerald-700"],
-              ["PlayStation","bg-blue-50 text-blue-700"],
-              ["Xbox","bg-green-50 text-green-700"],
-              ["Microsoft","bg-cyan-50 text-cyan-700"],
-              ["Adobe","bg-rose-50 text-rose-700"],
-              ["AI","bg-slate-950 text-white"],
-            ].map(([name, tone]) => (
-              <div key={name} className={`shrink-0 rounded-2xl border border-slate-200 px-5 py-3 text-sm font-black shadow-sm ${tone}`}>{name}</div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <ProductSection ar={ar} title={ar ? "الأكثر مبيعًا" : "Best sellers"} subtitle={ar ? "مجموعة بارزة من المنتجات المتاحة حاليًا." : "A highlighted selection of products currently available."} products={featured} loading={loading} add={add} lang={lang} />
+      {featured.length > 0 && <ProductSection ar={ar} title={ar ? "الأكثر مبيعًا" : "Best sellers"} subtitle={ar ? "مجموعة بارزة من المنتجات المتاحة حاليًا." : "A highlighted selection of products currently available."} products={featured} loading={loading} add={add} lang={lang} />}
 
-      <ProductSection ar={ar} title={ar ? "وصل حديثًا" : "New arrivals"} subtitle={ar ? "أحدث المنتجات المضافة إلى متجر DigZoom." : "The latest products added to DigZoom."} products={newArrivals} loading={loading} add={add} lang={lang} />
+      {newArrivals.length > 0 && <ProductSection ar={ar} title={ar ? "وصل حديثًا" : "New arrivals"} subtitle={ar ? "أحدث المنتجات المضافة إلى متجر DigZoom." : "The latest products added to DigZoom."} products={newArrivals} loading={loading} add={add} lang={lang} />}
 
-      <section className="bg-[#f0f3f8]"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {discounted.length > 0 && <section className="bg-[#f0f3f8]"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[30px] border border-fuchsia-400/20 bg-gradient-to-r from-[#310a32] via-[#17112a] to-[#081b3d] p-7 text-white shadow-xl md:p-10">
           <div className="absolute -end-16 -top-20 h-56 w-56 rounded-full bg-fuchsia-500/20 blur-3xl" />
           <div className="relative grid items-center gap-7 lg:grid-cols-[1fr_auto]">
@@ -200,7 +180,7 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
             </div>
           )}
         </div>
-      </div></section>
+      </div></section>}
 
 
       <section className="bg-white"><div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
@@ -229,18 +209,6 @@ export function StorefrontView({products, categories: dbCategories, loading}: Pi
 
       {freeProducts.length > 0 && <ProductSection ar={ar} title={ar ? "منتجات مجانية" : "Free products"} subtitle={ar ? "منتجات مجانية متاحة حاليًا داخل المتجر." : "Free products currently available in the store."} products={freeProducts} loading={false} add={add} lang={lang} icon={<Gift className="h-6 w-6 text-emerald-300" />} />}
 
-      <section id="digzoom-pass" className="bg-[#f0f3f8]"><div className="mx-auto max-w-7xl scroll-mt-28 px-4 py-16 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-[30px] border border-violet-400/20 bg-gradient-to-r from-violet-950/70 via-[#12142a] to-blue-950/70 p-7 text-white shadow-xl md:p-9">
-          <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-            <div>
-              <div className="text-sm font-black uppercase tracking-[.18em] text-violet-300">DIGZOOM PASS</div>
-              <h2 className="mt-3 text-3xl font-black md:text-4xl">{ar ? "مزايا أكثر داخل DigZoom" : "More value inside DigZoom"}</h2>
-              <p className="mt-4 max-w-3xl leading-7 text-slate-300">{ar ? "قسم مخصص للمزايا والعروض والمنتجات الحصرية التي ستنضم إلى تجربة DigZoom." : "A dedicated area for benefits, offers, and exclusive products within the DigZoom experience."}</p>
-            </div>
-            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-violet-400/10 ring-1 ring-violet-300/20"><Gift className="h-9 w-9 text-violet-300" /></div>
-          </div>
-        </div>
-      </div></section>
 
       <section className="border-t border-slate-200 bg-white">
         <div className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">

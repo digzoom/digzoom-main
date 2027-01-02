@@ -8,11 +8,10 @@ export default function Footer() {
   const isCheckoutPage = pathname === "/checkout" || pathname.startsWith("/service-checkout/");
 
   const storeLinks = [
-    { name: lang === "ar" ? "جميع المنتجات" : "All Products", path: "/shop" },
     { name: lang === "ar" ? "هدايا وملفات مجانية" : "Free gifts and files", path: "/freebies" },
     {
       name: lang === "ar" ? "الخدمات والباقات" : "Services and Plans",
-      path: "/#plans",
+      path: "/marketing",
     },
     {
       name: lang === "ar" ? "اطلب عرضاً" : "Request a Proposal",
