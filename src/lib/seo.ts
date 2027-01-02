@@ -22,9 +22,10 @@ const catalogDescription = {
 };
 
 const descriptions: Record<string, LocalizedText> = {
+  '/projects': { ar: ['مشاريع ديجي زوم', 'منصة زر للتقنية وأدوات التسويق من ديجي زوم.'], en: ['DigZoom Projects','Explore ZIRR Tech and business tools from DigZoom.'] },
   '/': {
-    ar: ['ديج زوم | منتجات رقمية وخدمات أعمال', catalogDescription.ar],
-    en: ['DigZoom | Digital Products and Business Services', catalogDescription.en],
+    ar: ['ديجي زوم | إدارة المواقع والتسويق وأتمتة المحادثات', catalogDescription.ar],
+    en: ['DigZoom | Websites, Marketing and Customer Automation', catalogDescription.en],
   },
   '/store': {
     ar: ['متجر ديج زوم | منتجات رقمية وخدمات أعمال', catalogDescription.ar],

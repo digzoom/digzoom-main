@@ -19,6 +19,7 @@ export default function Footer() {
     },
   ];
   const companyLinks = [
+    { name: lang === "ar" ? "مشاريعنا" : "Projects", path: "/projects" },
     { name: t.navbar.about, path: "/about" },
     { name: t.navbar.contact, path: "/contact" },
     {
@@ -79,8 +80,8 @@ export default function Footer() {
             </Link>
             <p className="text-gray-400 mb-6 max-w-sm leading-relaxed text-sm">
               {lang === "ar"
-                ? "نحدّث موقعك وعروضك، نجهز صفحات منتجاتك، ونصمم منشورات لحساباتك. وتجد في متجرنا قوالب وملفات جاهزة."
-                : "We update websites and offers, prepare product pages, and create posts for business accounts. Our store also has ready-to-use templates and files."}
+                ? "شركة تقنية مسجلة في وايومنغ بالولايات المتحدة الأمريكية. ندير المواقع والتسويق ونطوّر منصة زر للتقنية."
+                : "A technology company registered in Wyoming, USA. We manage websites and marketing and develop ZIRR Tech."}
             </p>
             <div className="space-y-3">
               <a
@@ -110,7 +111,7 @@ export default function Footer() {
           {/* Store Links */}
           <div>
             <h4 className="text-white font-semibold mb-5 text-sm uppercase tracking-wider">
-              {t.footer.store}
+              {lang === "ar" ? "الخدمات والموارد" : "Services and resources"}
             </h4>
             <ul className="space-y-3">
               {storeLinks.map(l => (

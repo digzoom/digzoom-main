@@ -888,21 +888,21 @@ export default function MarketingServices() {
             />
             <div className="p-6 md:p-7">
               <p className="text-sm font-black text-violet-600">
-                {ar ? "للشراء والاستخدام" : "BUY AND USE"}
+                {ar ? "للاستخدام المباشر" : "FREE RESOURCES"}
               </p>
               <h2 className="mt-3 text-3xl font-black">
-                {ar ? "منتجات رقمية جاهزة" : "Ready-made digital products"}
+                {ar ? "أدوات تسويق مجانية" : "Free marketing tools"}
               </h2>
               <p className="mt-4 leading-8 text-slate-600">
                 {ar
-                  ? "قوالب وملفات تشتريها وتحملها لتستخدمها بنفسك، مع شرح محتوى كل ملف قبل الدفع."
-                  : "Buy and download templates and files you can use yourself, with a clear description before payment."}
+                  ? "استعرض قوالب وأدلة تساعدك على تنظيم محتوى مشروعك."
+                  : "Browse templates and guides to organize your business content."}
               </p>
               <Link
-                to="/shop"
+                to="/freebies"
                 className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-950 px-6 py-4 font-black text-white"
               >
-                {ar ? "تصفح المتجر" : "Browse store"}
+                {ar ? "تصفح الموارد" : "Browse resources"}
                 <Arrow className="h-5 w-5" />
               </Link>
             </div>

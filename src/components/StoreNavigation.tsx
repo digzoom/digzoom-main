@@ -24,20 +24,24 @@ import type { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
 
 const primaryLinks = (isAr: boolean) => [
   { name: isAr ? "الرئيسية" : "Home", path: "/", icon: Home },
-  { name: isAr ? "خدمات ديج زوم" : "DigZoom services", path: "/marketing", icon: BriefcaseBusiness },
-  { name: isAr ? "هدايا مجانية" : "Free gifts", path: "/freebies", icon: Gift },
-  { name: isAr ? "بيع منتجاتك معنا" : "Sell with us", path: "/partners", icon: UploadCloud },
+  { name: isAr ? "الخدمات" : "Services", path: "/marketing", icon: BriefcaseBusiness },
+  { name: isAr ? "مشاريعنا" : "Projects", path: "/projects", icon: BriefcaseBusiness },
+  { name: isAr ? "الثقة والأمان" : "Trust", path: "/trust-security", icon: ShieldCheck },
   { name: isAr ? "من نحن" : "About us", path: "/about", icon: Store },
 ];
 
 const sideLinks = (isAr: boolean) => [
   ...primaryLinks(isAr),
+  { name: isAr ? "هدايا مجانية" : "Free resources", path: "/freebies", icon: Gift },
+  { name: isAr ? "بيع منتجاتك معنا" : "Sell with us", path: "/partners", icon: UploadCloud },
   { name: isAr ? "سوق الأصول الرقمية" : "Digital assets", path: "/digital-assets", icon: KeyRound },
 ];
 
 
 const menuDetails: Record<string, { color: string; badge: string; ar: string; en: string }> = {
   '/': { color: '#60a5fa', badge: 'DZ', ar: 'كل عالمك الرقمي', en: 'Your digital world' },
+  '/projects': { color:'#91d6ff', badge:'DZ', ar:'منصاتنا وأدواتنا', en:'Platforms and tools' },
+  '/trust-security': { color:'#94f9dc', badge:'✓', ar:'الأمان والخصوصية', en:'Security and privacy' },
   '/freebies': { color: '#5eead4', badge: '↓', ar: 'قوالب وصور ودليل مجاني', en: 'Free templates, visuals & guide' },
   "/about": { color:"#a5b4fc", badge:"DZ", ar:"الشركة ومشاريعها", en:"The company and its projects" },
   '/marketing': { color: '#38bdf8', badge: '↗', ar: 'موقعك ومحتواك وتسويقك', en: 'Websites, content & marketing' },
@@ -132,14 +136,14 @@ export default function StoreNavigation({user, isAdmin, logout}: NavigationProps
                 <span dir="ltr">{isAr ? "EN" : "AR"}</span>
               </button>
 
-              <Link to="/cart" className="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/5 hover:text-white" aria-label={isAr ? "السلة" : "Cart"}>
+              {(totalItems > 0 || location.pathname !== "/") && <Link to="/cart" className="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/5 hover:text-white" aria-label={isAr ? "السلة" : "Cart"}>
                 <ShoppingCart className="h-5 w-5" />
                 {totalItems > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-500 px-1 text-[10px] font-black text-white">
                     {totalItems > 99 ? "99+" : totalItems}
                   </span>
                 )}
-              </Link>
+              </Link>}
 
               {user ? (
                 <div ref={userMenuRef} className="relative">

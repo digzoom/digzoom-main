@@ -10,8 +10,8 @@ export default function TrustSecurity() {
       icon: <Lock className="w-8 h-8 text-emerald-400" />,
       title: isAr ? 'الدفع والتسليم' : 'Payment & Delivery',
       desc: isAr
-        ? 'الدفع غير مفعل حالياً. عند تشغيله، لن نعلن التسليم الآلي إلا بعد اختباره والتحقق من حماية روابط التنزيل.'
-        : 'Payments are not live yet. Automated delivery will only be advertised after the payment flow and protected download links are tested.',
+        ? 'راجع وصف الخدمة وسعرها وآلية التسليم قبل تأكيد الطلب. تواصل معنا إذا اختلفت تفاصيل الطلب.'
+        : 'Check the service scope, price and delivery details before confirming an order. Contact us if the details differ.',
     },
     {
       icon: <Eye className="w-8 h-8 text-blue-400" />,
@@ -22,10 +22,10 @@ export default function TrustSecurity() {
     },
     {
       icon: <Building2 className="w-8 h-8 text-purple-400" />,
-      title: isAr ? 'كيان تجاري موثق' : 'Verified Business Entity',
+      title: isAr ? 'تسجيل الشركة' : 'Company registration',
       desc: isAr
-        ? 'DigZoom شركة مسجلة رسمياً في ولاية وايومنغ، الولايات المتحدة الأمريكية. نعمل بشفافية ونلتزم بالقوانين الأمريكية والدولية.'
-        : 'DigZoom is an officially registered company in the State of Wyoming, United States. We operate transparently and comply with U.S. and international laws.',
+        ? 'DigZoom شركة مسجلة رسمياً في ولاية وايومنغ، الولايات المتحدة الأمريكية.'
+        : 'DigZoom is an officially registered company in the State of Wyoming, United States.',
     },
     {
       icon: <Headphones className="w-8 h-8 text-amber-400" />,
@@ -45,8 +45,8 @@ export default function TrustSecurity() {
       icon: <CreditCard className="w-8 h-8 text-rose-400" />,
       title: isAr ? 'عملية دفع آمنة' : 'Secure Checkout Process',
       desc: isAr
-        ? 'الدفع غير متاح الآن. عند الإطلاق ستُعالج بيانات البطاقة لدى مزود الدفع المعتمد، ولن يخزنها موقع DigZoom.'
-        : 'Checkout is not live yet. At launch, card data will be handled by the approved payment provider and will not be stored by DigZoom.',
+        ? 'لا ترسل بيانات البطاقة أو رمز التحقق عبر البريد أو المحادثات. استخدم صفحة الدفع المخصصة عند توفرها.'
+        : 'Never send card details or verification codes by chat or email. Use the dedicated checkout page when available.',
     },
   ];
 
@@ -68,8 +68,8 @@ export default function TrustSecurity() {
           </h1>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto">
             {isAr
-              ? 'نحن نأخذ أمانك وخصوصيتك على محمل الجد. DigZoom منصة آمنة وموثوقة للتجارة الرقمية'
-              : 'We take your security and privacy seriously. DigZoom is a secure and trusted digital commerce platform'}
+              ? 'تعرّف على الشركة وسياسات الخصوصية وطرق التواصل بشأن خدمات ديجي زوم.'
+              : 'Review our company information, privacy practices and support options.'}
           </p>
           {/* Badges */}
           <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
@@ -106,6 +106,7 @@ export default function TrustSecurity() {
           <p className="text-gray-400 mb-4">
             {isAr ? 'فريقنا جاهز لمساعدتك في أي استفسار' : 'Our team is ready to help with any inquiry'}
           </p>
+          <p className="my-5"><a className="text-blue-300 underline" href={isAr ? "https://zirrtech.com/trust/" : "https://zirrtech.com/en/trust/"}>{isAr ? "مركز الثقة لمنصة زر" : "ZIRR Trust Center"}</a></p>
           <a href="mailto:info@digzoom.com" className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors">
             info@digzoom.com
           </a>

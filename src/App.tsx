@@ -25,6 +25,7 @@ const ThankYou = lazy(() => import("./pages/ThankYou"));
 const SharedPaymentComplete = lazy(() => import("./pages/SharedPaymentComplete"));
 const Payment = lazy(() => import("./pages/Payment"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const Projects = lazy(() => import("./pages/Projects"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Refund = lazy(() => import("./pages/Refund"));
@@ -86,7 +87,8 @@ export default function App() {
                   path="/auth/callback"
                   element={<div className="min-h-screen bg-[#08090d]" />}
                 />
-                <Route path="/about" element={<About />} />
+                <Route path="/projects" element={<Projects />} />
+          <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/freebies" element={<Freebies />} />
                 <Route path="/shop" element={<Shop />} />
